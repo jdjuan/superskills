@@ -359,7 +359,7 @@ ICONS = {
 
 
 def fetch(url):
-    request = urllib.request.Request(url, headers={'User-Agent': 'myskills-icon-builder'})
+    request = urllib.request.Request(url, headers={'User-Agent': 'superskills-icon-builder'})
     with urllib.request.urlopen(request, timeout=60) as response:
         return response.read()
 

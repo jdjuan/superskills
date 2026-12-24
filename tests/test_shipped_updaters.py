@@ -26,6 +26,9 @@ SHIPPED = BASE / 'tests/fixtures/shipped_updaters'
 # bundle icons/fluent. Accepted deliberately (Juan, 14 Nov 2026): affected installs rerun install.sh.
 STRANDED = {'v0.1.0-v0.1.13', 'v0.1.14-v0.1.15', 'v0.1.16-v0.1.22'}
 TAG = 'v999.0.0'
+# Updaters before v0.1.33 ask jdjuan/myskills, an archived repository that serves them v0.1.33 under its own address.
+# Any older address is redirected by GitHub to the current repository.
+FORWARDING = 'jdjuan/myskills'
 
 
 def published_assets():
@@ -54,7 +57,7 @@ class Response(io.BytesIO):
         self.close()
 
 
-def fake_github(archive, repository=updates.REPOSITORY):
+def fake_github(archive, repository):
     download = f'https://github.com/{repository}/releases/download/{TAG}/'
     release = {'tag_name': TAG, 'draft': False, 'prerelease': False,
                'assets': [{'name': name, 'browser_download_url': download + name} for name in published_assets()]}
@@ -78,8 +81,9 @@ def load(path):
 
 
 class ShippedUpdaterTest(unittest.TestCase):
-    def update_with(self, path, repository=updates.REPOSITORY):
+    def update_with(self, path, repository=None):
         updater = load(path)
+        repository = repository or (FORWARDING if updater.REPOSITORY == FORWARDING else updates.REPOSITORY)
         with tempfile.TemporaryDirectory() as home, patch('urllib.request.urlopen', fake_github(release_archive(), repository)):
             version, url = updater.latest_release()
             destination = updater.download_release(home, version, url)
@@ -103,17 +107,14 @@ class ShippedUpdaterTest(unittest.TestCase):
             with self.subTest(installed=name), self.assertRaises(Exception):
                 self.update_with(SHIPPED / f'{name}.py')
 
-    def test_the_released_updater_survives_renaming_the_repository(self):
-        for repository in ('jdjuan/myskills', 'jdjuan/superskills'):
-            with self.subTest(repository=repository):
-                self.update_with(BASE / 'updates.py', repository)
+    def test_copies_before_the_rename_need_the_forwarding_repository(self):
+        # Why jdjuan/myskills must stay: a plain redirect to the new address would strand these.
         with self.assertRaises(ValueError):
-            self.update_with(BASE / 'updates.py', 'someone-else/superskills')
+            self.update_with(SHIPPED / 'v0.1.23-v0.1.31.py', updates.REPOSITORY)
 
-    def test_older_supported_installations_need_the_current_repository_name(self):
-        # Why the repository is still jdjuan/myskills: renaming it would strand these.
-        with self.assertRaises(ValueError):
-            self.update_with(SHIPPED / 'v0.1.23-v0.1.31.py', 'jdjuan/superskills')
+    def test_this_release_leaves_the_forwarding_repository_behind(self):
+        self.assertNotEqual(updates.REPOSITORY, FORWARDING)
+        self.update_with(BASE / 'updates.py')
 
     def test_the_updater_being_released_is_snapshotted(self):
         current = (BASE / 'updates.py').read_bytes().replace(b'\r\n', b'\n')

@@ -8,7 +8,7 @@ A local dashboard for **the agent skills you have installed** for Codex, Claude 
 
 Give Codex, Claude Code or another coding agent this prompt:
 
-> Install https://github.com/jdjuan/myskills
+> Install https://github.com/jdjuan/superskills
 
 ### Instructions for the installing agent
 
@@ -25,14 +25,14 @@ When the user asks to install this dashboard, complete the following setup. Thes
 ### macOS
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/jdjuan/myskills/main/install.sh -o /tmp/skill-dashboard-install.sh
+curl -fsSL https://raw.githubusercontent.com/jdjuan/superskills/main/install.sh -o /tmp/skill-dashboard-install.sh
 sh /tmp/skill-dashboard-install.sh
 ```
 
 ### Windows
 
 ```powershell
-Invoke-WebRequest https://raw.githubusercontent.com/jdjuan/myskills/main/install.ps1 -OutFile "$env:TEMP\skill-dashboard-install.ps1"
+Invoke-WebRequest https://raw.githubusercontent.com/jdjuan/superskills/main/install.ps1 -OutFile "$env:TEMP\skill-dashboard-install.ps1"
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\skill-dashboard-install.ps1"
 ```
 
@@ -133,7 +133,7 @@ Recorded usage is best effort, enabled through the optional instruction block ra
 
 ## Publish releases
 
-Every authorized push to `main` runs tests on macOS and Windows, then automatically publishes a stable GitHub release with the allowlisted `myskills.zip` and bootstrap scripts. Installed users can get it through **Settings** with **Check now**; automatic updates check daily. A failed test gate prevents publication. Pull requests only test and package; they never publish.
+Every authorized push to `main` runs tests on macOS and Windows, then automatically publishes a stable GitHub release with the allowlisted `superskills.zip` and bootstrap scripts. Installed users can get it through **Settings** with **Check now**; automatic updates check daily. A failed test gate prevents publication. Pull requests only test and package; they never publish.
 
 The workflow assigns the next patch version from existing stable tags, using tracked `VERSION` as a minimum. It writes that version into the release archive without making a version-bump commit. You can raise `VERSION` explicitly for a minor or major release. Branch/tag events and reruns for the same tagged commit reuse its version and leave an existing release unchanged. Release jobs are serialized to avoid version collisions. For an explicitly authorized manual release, push a `vMAJOR.MINOR.PATCH` tag matching `VERSION`. `python3 scripts/package.py` packages locally. Runtime, catalogs, logs, installed skills and unrelated checkout files are excluded.
 
@@ -172,7 +172,7 @@ The dashboard header and browser favicon use the approved yellow-and-black logo.
 
 The product is SuperSkills. It was called Skill Dashboard and then MySkills. New search launchers use SuperSkills; existing launchers remain usable under their earlier name. Installation folders, service identifiers, environment variables, health identifiers, and backup formats retain their original names to preserve existing installations and personal data.
 
-The repository is still `jdjuan/myskills`, and releases still include `myskills.zip` and a legacy `skill-dashboard.zip`. Installations up to v0.1.31 only accept downloads from that address, so renaming the repository now would stop their updates. Versions from v0.1.32 also accept `jdjuan/superskills`; rename the repository once older ones have updated. `tests/test_shipped_updaters.py` checks both.
+The repository is `jdjuan/superskills` since 24 December 2026. Copies before v0.1.33 only accept downloads from `jdjuan/myskills`, so that address is now a small archived repository with one release, v0.1.33. It brings them to this version, which updates from here. Never delete it: those copies would stop updating. Releases also include `myskills.zip` and `skill-dashboard.zip` for older install scripts. `tests/test_shipped_updaters.py` checks every updater that was ever released.
 
 ## License
 
