@@ -54,8 +54,8 @@ class Response(io.BytesIO):
         self.close()
 
 
-def fake_github(archive):
-    download = f'https://github.com/{updates.REPOSITORY}/releases/download/{TAG}/'
+def fake_github(archive, repository=updates.REPOSITORY):
+    download = f'https://github.com/{repository}/releases/download/{TAG}/'
     release = {'tag_name': TAG, 'draft': False, 'prerelease': False,
                'assets': [{'name': name, 'browser_download_url': download + name} for name in published_assets()]}
 
@@ -78,9 +78,9 @@ def load(path):
 
 
 class ShippedUpdaterTest(unittest.TestCase):
-    def update_with(self, path):
+    def update_with(self, path, repository=updates.REPOSITORY):
         updater = load(path)
-        with tempfile.TemporaryDirectory() as home, patch('urllib.request.urlopen', fake_github(release_archive())):
+        with tempfile.TemporaryDirectory() as home, patch('urllib.request.urlopen', fake_github(release_archive(), repository)):
             version, url = updater.latest_release()
             destination = updater.download_release(home, version, url)
             self.assertEqual(version, TAG.lstrip('v'))
@@ -102,6 +102,18 @@ class ShippedUpdaterTest(unittest.TestCase):
         for name in STRANDED:
             with self.subTest(installed=name), self.assertRaises(Exception):
                 self.update_with(SHIPPED / f'{name}.py')
+
+    def test_the_released_updater_survives_renaming_the_repository(self):
+        for repository in ('jdjuan/myskills', 'jdjuan/superskills'):
+            with self.subTest(repository=repository):
+                self.update_with(BASE / 'updates.py', repository)
+        with self.assertRaises(ValueError):
+            self.update_with(BASE / 'updates.py', 'someone-else/superskills')
+
+    def test_older_supported_installations_need_the_current_repository_name(self):
+        # Why the repository is still jdjuan/myskills: renaming it would strand these.
+        with self.assertRaises(ValueError):
+            self.update_with(SHIPPED / 'v0.1.23-v0.1.31.py', 'jdjuan/superskills')
 
     def test_the_updater_being_released_is_snapshotted(self):
         current = (BASE / 'updates.py').read_bytes().replace(b'\r\n', b'\n')

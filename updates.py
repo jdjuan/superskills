@@ -11,6 +11,9 @@ import zipfile
 import storage
 
 REPOSITORY = 'jdjuan/myskills'
+# The product is SuperSkills, but v0.1.23-v0.1.31 only accept downloads from jdjuan/myskills, and GitHub reports
+# a renamed repository's downloads under its new name. Rename the repository only once those have updated.
+REPOSITORIES = (REPOSITORY, 'jdjuan/superskills')
 ASSET = 'myskills.zip'
 FILES = {'server.py', 'usage.py', 'portable.py', 'storage.py', 'updates.py', 'dashboard.py',
          'services.py', 'skill_updates.py', 'catalog.json', 'VERSION', 'dist/index.html', 'README.md'}
@@ -78,7 +81,7 @@ def latest_release():
     if not asset:
         raise ValueError('The release has no dashboard download.')
     url = asset['browser_download_url']
-    if not url.startswith(f'https://github.com/{REPOSITORY}/releases/download/'):
+    if not url.startswith(tuple(f'https://github.com/{name}/releases/download/' for name in REPOSITORIES)):
         raise ValueError('Unexpected release download location.')
     return release['tag_name'].lstrip('v'), url
 

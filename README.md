@@ -1,6 +1,6 @@
-# MySkills
+# SuperSkills
 
-![MySkills dashboard with a searchable sidebar of color-coded categories, an update reminder under the Installed tab, and personal skills grouped by category](docs/screenshot.webp)
+![SuperSkills dashboard with a searchable sidebar of color-coded categories, an update reminder under the Installed tab, and personal skills grouped by category](docs/screenshot.webp)
 
 A local dashboard for **the agent skills you have installed** for Codex, Claude Code or any agent that reads `~/.agents/skills`. Browse instructions, organize categories, view recorded usage, and move unwanted skills to your system's Trash or Recycle Bin. No shared skill collection, AI API key, database or hosting service. The dashboard needs no account; optional GitHub backup uses your own GitHub account.
 
@@ -66,7 +66,7 @@ Open **Settings** and choose **Manage GitHub backup**. No backup is uploaded unt
 
 1. Click **Connect GitHub**. The dashboard reuses an existing GitHub CLI login or downloads the official portable CLI into its own tools folder. If sign-in is needed, it shows the temporary device code and a link to GitHub. Authentication belongs to GitHub CLI; the dashboard does not implement OAuth or store its own access token. If setup fails, open **Need help connecting?** and use **Copy setup prompt** for installation and sign-in guidance.
 2. Choose a repository name, initially `skills-backup`, and click **Enable backup and upload skills**. This creates a private repository in the signed-in account, or verifies an existing dashboard backup. Public repositories and unrelated existing repositories are refused.
-3. Use **Back up now**, or enable **Back up automatically every day**. Daily backup runs while the local dashboard server is running, including when the browser is closed. The panel links to the private backup repository and shows the last attempt and last successful backup. Unchanged files do not create extra commits. If a daily backup fails, MySkills retries hourly while the local server is running and shows a warning on the dashboard until a backup succeeds. The warning is visible when you open MySkills.
+3. Use **Back up now**, or enable **Back up automatically every day**. Daily backup runs while the local dashboard server is running, including when the browser is closed. The panel links to the private backup repository and shows the last attempt and last successful backup. Unchanged files do not create extra commits. If a daily backup fails, SuperSkills retries hourly while the local server is running and shows a warning on the dashboard until a backup succeeds. The warning is visible when you open SuperSkills.
 4. To recover on this or another computer, connect the same GitHub account, enter the repository name and click **Preview restore**. Review the files that differ. Restore fills missing files and keeps existing conflicts unless the replacement checkbox is selected. Replaced files are retained under the local data folder's `restore-history` directory. Changes made after a preview require another preview.
 
 Backups include regular files in personal skill folders under the three discovered personal roots, their supporting scripts/assets, the personal catalog, and each agent's own instruction file (`~/.agents/AGENTS.md`, `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md`, respecting `CODEX_HOME` and `CLAUDE_CONFIG_DIR`). An instruction file that is a link to another one is skipped, and restore leaves such a link in place. Linked personal skill folders are copied as portable regular folders; nested linked files/directories and links into built-in or plugin-cache locations are excluded. Backups also exclude built-in skills, plugin caches, usage logs, environment files, common credential/key files and dependency caches. Restore leaves existing linked destinations unchanged. Agent account configuration and dashboard runtime settings are outside the snapshot. Individual files are limited to 20 MB and snapshots to 100 MB; oversized snapshots fail without replacing the previous backup.
@@ -83,9 +83,9 @@ The dashboard binds only to loopback. Port 8765 is preferred; if occupied, it ch
 
 Automatic updates are on by default. The supervisor checks stable GitHub releases on startup and every 24 hours. It downloads the new application, switches versions and restarts the dashboard. It never pulls development code, regenerates your catalog, installs skills or runs a test/validation pipeline on your computer. Interrupted downloads leave the current installation intact. Settings includes the version, last update check, errors, automatic-update toggle and manual check button. An open browser checks for interface changes every three seconds while visible and reloads automatically, including while Settings is open. Organization drafts, backup setup and deletion confirmations defer the reload until their window closes, with an update notice. Connection failures during a restart are retried without reloading an unavailable page. One previous release is retained for manual rollback. No custom update server is needed.
 
-### Open MySkills from app search
+### Open SuperSkills from app search
 
-New installations create a **MySkills** launcher automatically: on macOS, press Command-Space and search for MySkills; on Windows, search for MySkills in the Start menu. The launcher calls the stable dashboard command and resolves the current runtime and local address, so it survives updates and port changes. Spotlight indexing may take a moment; installation requests indexing without opening Spotlight.
+New installations create a **SuperSkills** launcher automatically: on macOS, press Command-Space and search for SuperSkills; on Windows, search for SuperSkills in the Start menu. The launcher calls the stable dashboard command and resolves the current runtime and local address, so it survives updates and port changes. Spotlight indexing may take a moment; installation requests indexing without opening Spotlight.
 
 Existing installations can open **Settings** and choose **Add Spotlight launcher** (macOS) or **Add Start menu shortcut** (Windows). Settings also removes a dashboard-owned launcher. That choice is preserved across reinstalls and application updates. A different app or shortcut named Skills is left untouched, with an explanation in Settings. Uninstallation removes only this installation's own launcher.
 
@@ -168,9 +168,11 @@ Applying uses a staged copy of the reviewed files, validates their Git blob hash
 
 The dashboard header and browser favicon use the approved yellow-and-black logo. Compact header artwork and a 16/32/48-pixel favicon are embedded in the buildless page, keeping release packaging and static-file access unchanged. The source image is retained at `design/logo/skill-manager-yellow-black.png`.
 
-## MySkills naming and compatibility
+## SuperSkills naming and compatibility
 
-The product and repository are now MySkills (`jdjuan/myskills`). New search launchers use MySkills; existing launchers remain usable. Installation folders, service identifiers, environment variables, health identifiers, and backup formats retain their original names to preserve existing installations and personal data. Releases include `myskills.zip` and a legacy `skill-dashboard.zip` download for older updaters.
+The product is SuperSkills. It was called Skill Dashboard and then MySkills. New search launchers use SuperSkills; existing launchers remain usable under their earlier name. Installation folders, service identifiers, environment variables, health identifiers, and backup formats retain their original names to preserve existing installations and personal data.
+
+The repository is still `jdjuan/myskills`, and releases still include `myskills.zip` and a legacy `skill-dashboard.zip`. Installations up to v0.1.31 only accept downloads from that address, so renaming the repository now would stop their updates. Versions from v0.1.32 also accept `jdjuan/superskills`; rename the repository once older ones have updated. `tests/test_shipped_updaters.py` checks both.
 
 ## License
 

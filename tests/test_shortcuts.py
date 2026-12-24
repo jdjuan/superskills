@@ -31,7 +31,7 @@ class ShortcutTests(unittest.TestCase):
             state = services.set_shortcut(self.home, True, path=self.app, register=False)
             self.assertTrue(state['installed'])
             info = plistlib.loads((self.app / 'Contents/Info.plist').read_bytes())
-            self.assertEqual(info['CFBundleName'], 'MySkills')
+            self.assertEqual(info['CFBundleName'], 'SuperSkills')
             script = (self.app / 'Contents/MacOS/launcher').read_text()
             self.assertIn('python-path.txt', script)
             self.assertIn('launcher.py', script)
@@ -65,8 +65,11 @@ class ShortcutTests(unittest.TestCase):
             for platform, relative in [('darwin', 'Applications/Skills.app'), ('win32', 'Microsoft/Windows/Start Menu/Programs/Skills.lnk')]:
                 with self.subTest(platform=platform), patch.object(services.sys, 'platform', platform):
                     legacy = self.home / relative
-                    self.assertEqual(services.shortcut_path(), legacy.with_name(legacy.name.replace('Skills', 'MySkills')))
+                    self.assertEqual(services.shortcut_path(), legacy.with_name(legacy.name.replace('Skills', 'SuperSkills')))
                     legacy.parent.mkdir(parents=True, exist_ok=True)
+                    earlier = legacy.with_name(legacy.name.replace('Skills', 'MySkills'))
+                    earlier.touch()
+                    self.assertEqual(services.shortcut_path(), earlier)
                     legacy.touch()
                     self.assertEqual(services.shortcut_path(), legacy)
 

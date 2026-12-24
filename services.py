@@ -115,12 +115,18 @@ def remove_legacy(checkout):
 # Search launchers live outside application releases and always call the stable launcher.
 def shortcut_path():
     if sys.platform == 'darwin':
-        legacy = Path.home() / 'Applications/Skills.app'
-        return legacy if legacy.exists() or legacy.is_symlink() else legacy.with_name('MySkills.app')
-    if sys.platform == 'win32':
-        legacy = Path(os.environ.get('APPDATA', str(Path.home() / 'AppData/Roaming'))) / 'Microsoft/Windows/Start Menu/Programs/Skills.lnk'
-        return legacy if legacy.exists() or legacy.is_symlink() else legacy.with_name('MySkills.lnk')
-    return None
+        folder, suffix = Path.home() / 'Applications', '.app'
+    elif sys.platform == 'win32':
+        folder = Path(os.environ.get('APPDATA', str(Path.home() / 'AppData/Roaming'))) / 'Microsoft/Windows/Start Menu/Programs'
+        suffix = '.lnk'
+    else:
+        return None
+    # A launcher made under an earlier name keeps working where it is, instead of getting a duplicate.
+    for name in ('Skills', 'MySkills'):
+        earlier = folder / (name + suffix)
+        if earlier.exists() or earlier.is_symlink():
+            return earlier
+    return folder / ('SuperSkills' + suffix)
 
 
 def _powershell(script):
@@ -218,17 +224,17 @@ def set_shortcut(home, enabled, path=None, register=True):
     if not state['supported']:
         raise ValueError('Search launchers are supported on macOS and Windows.')
     if state['conflict']:
-        raise ValueError('A different MySkills app or shortcut already exists. It was left unchanged: ' + state['path'])
+        raise ValueError('A different SuperSkills app or shortcut already exists. It was left unchanged: ' + state['path'])
     target = Path(state['path'])
     if enabled:
         if not state['installed']:
             target.parent.mkdir(parents=True, exist_ok=True)
             if sys.platform == 'darwin':
                 with tempfile.TemporaryDirectory(prefix='.skills-launcher-', dir=target.parent) as temporary:
-                    bundle = Path(temporary) / 'MySkills.app'
+                    bundle = Path(temporary) / 'SuperSkills.app'
                     executable = bundle / 'Contents/MacOS/launcher'
                     executable.parent.mkdir(parents=True)
-                    info = {'CFBundleName': 'MySkills', 'CFBundleDisplayName': 'MySkills',
+                    info = {'CFBundleName': 'SuperSkills', 'CFBundleDisplayName': 'SuperSkills',
                             'CFBundleIdentifier': 'io.skilldashboard.launcher',
                             'CFBundlePackageType': 'APPL', 'CFBundleExecutable': 'launcher',
                             'CFBundleVersion': '1', 'CFBundleShortVersionString': '1.0', 'LSUIElement': True,
@@ -238,7 +244,7 @@ def set_shortcut(home, enabled, path=None, register=True):
                     executable.chmod(0o755)
                     subprocess.run(['/bin/sh', '-n', str(executable)], check=True)
                     if target.exists() or target.is_symlink():
-                        raise ValueError('The MySkills app location changed. It was left unchanged.')
+                        raise ValueError('The SuperSkills app location changed. It was left unchanged.')
                     bundle.rename(target)
             else:
                 # Create into a temporary file, then publish without replacing an existing shortcut.
@@ -249,7 +255,7 @@ def set_shortcut(home, enabled, path=None, register=True):
                 try:
                     _windows_shortcut(home, temporary, write=True)
                     if target.exists() or target.is_symlink():
-                        raise ValueError('The MySkills shortcut location changed. It was left unchanged.')
+                        raise ValueError('The SuperSkills shortcut location changed. It was left unchanged.')
                     temporary.rename(target)
                 finally:
                     temporary.unlink(missing_ok=True)
@@ -277,7 +283,7 @@ def save_shortcut_choice(home, enabled, directory=None):
 
 def configure_shortcut(home, enabled, directory=None):
     if type(enabled) is not bool:
-        raise ValueError('Choose whether the MySkills launcher is enabled.')
+        raise ValueError('Choose whether the SuperSkills launcher is enabled.')
     home = Path(home)
     if not (home / 'launcher.py').is_file() or not (home / 'python-path.txt').is_file():
         raise ValueError('Install the dashboard before adding its search launcher.')
@@ -299,7 +305,7 @@ class GitHubBackup:
     MAX_TOTAL = 100 * 1024 * 1024
     SKIP_DIRS = {'.git', '.system', 'node_modules', '__pycache__', '.venv', 'venv', '.ssh', '.aws'}
     SKIP_FILES = {'.DS_Store', 'usage.jsonl', 'credentials.json', 'auth.json'}
-    DESCRIPTION = 'Private MySkills backups'
+    DESCRIPTION = 'Private SuperSkills backups'
     # GitHub answers large or busy Git Data requests with 5xx; every write here is content-addressed or a
     # non-forced ref update to the same commit, so repeating it is safe.
     RETRY_DELAYS = (3, 10, 30)
@@ -634,7 +640,7 @@ class GitHubBackup:
         entries = {item['path']: item for item in tree['tree'] if item['type'] == 'blob'}
         if head != initial:
             if 'backup.json' not in entries:
-                raise ValueError('This repository is not a MySkills backup. Choose a different repository name.')
+                raise ValueError('This repository is not a SuperSkills backup. Choose a different repository name.')
             self.validate_manifest(self.read_blob(repository, entries['backup.json']['sha']))
         return head, branch, entries
 

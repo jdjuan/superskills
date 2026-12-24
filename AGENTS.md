@@ -1,4 +1,4 @@
-# MySkills
+# SuperSkills
 
 - Keep category membership, sidebar order, explicit skill order, steps, and compact-section rules in the user's data-directory `catalog.json`. The tracked `catalog.json` is a neutral first-run template, never a personal catalog.
 - Do not restore dependencies on an installed coordinator skill or duplicate catalog rules in JavaScript.
@@ -20,4 +20,4 @@ When a change makes the public screenshots outdated, update both showcases with 
 
 1. Capture the running dashboard on the My skills tab at 1500×1000 and 2× scale. Inspect the image and convert it with `cwebp -q 82`.
 2. Replace `docs/screenshot.webp` (the README image) and keep the README alt text accurate.
-3. In `~/CODE/jdjuan.io`, add the image as a new versioned file (`public/myskills/dashboard-vN.webp`, so caches don't serve the old one), point `pages/myskills.tsx` at it (the image, its link and the JSON-LD `screenshot`), and update any page copy or FAQ answer the change made out of date, with the Spanish strings in `content/locales/es.json`. Follow that repo's AGENTS.md for local checks and its standing publish workflow.
+3. In `~/CODE/jdjuan.io`, add the image as a new versioned file (`public/superskills/dashboard-vN.webp`, so caches don't serve the old one), point `pages/superskills.tsx` at it (the image, its link and the JSON-LD `screenshot`), and update any page copy or FAQ answer the change made out of date, with the Spanish strings in `content/locales/es.json`. Follow that repo's AGENTS.md for local checks and its standing publish workflow.

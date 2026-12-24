@@ -1054,7 +1054,7 @@ if __name__ == '__main__':
                                   [('codex', CODEX / 'AGENTS.md'), ('agents', Path.home() / '.agents/AGENTS.md'), ('claude', CLAUDE / 'CLAUDE.md')])
     BACKUP.start_scheduler()
     threading.Thread(target=auto_check_loop, daemon=True, name='skill-update-check').start()
-    print(f'MySkills: {url}', flush=True)
+    print(f'SuperSkills: {url}', flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

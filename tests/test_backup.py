@@ -501,7 +501,7 @@ class ResilientUploadTests(BackupTests):
     def test_accepts_a_restored_head_that_differs_from_the_last_recorded_commit(self):
         self.backup.enable('skills-backup')
         recorded = self.backup.config()['commit']
-        # Someone restores the same MySkills tree as a new commit on top.
+        # Someone restores the same SuperSkills tree as a new commit on top.
         restored = 'restored-commit'
         self.remote.commits[restored] = {'tree': copy.deepcopy(self.remote.commits[recorded]['tree']), 'parents': [recorded]}
         self.remote.head = restored
